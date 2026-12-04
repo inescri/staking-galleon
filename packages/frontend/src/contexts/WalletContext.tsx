@@ -181,8 +181,11 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const connectWallet = useCallback(() => {
     // Fire and forget: the outcome lands in `state` (popup or redirect). The
     // SDK never surfaces an unhandled rejection for an ignored promise.
+    // `requires_api` gets an odin-api key: with it the SDK checks the session
+    // on every load and focus (`sessionCheckIntervalMs` in `odin/client.ts`)
+    // and logs the user out when they log out on odin.fun or the key expires.
     void odin.connect({
-      requires_api: false,
+      requires_api: true,
       requires_delegation: true,
       targets: APP_CANISTER_ID === "" ? [] : [APP_CANISTER_ID],
     });

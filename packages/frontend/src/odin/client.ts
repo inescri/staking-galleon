@@ -72,8 +72,9 @@ export const initialLocale: Locale = loadInitialLocale();
  * `sessionCheckIntervalMs: 0` asks odin-api whether the stored session is
  * still alive on every page load and every tab focus (default: at most every
  * 5 minutes), so a logout on odin.fun shows up here sooner. The SDK checks
- * only sessions with an API key (`requires_api`); without one, a logout on
- * odin.fun is noticed when an action is rejected with `session_revoked`.
+ * only sessions with an API key: `connectWallet` asks for one
+ * (`requires_api: true`). A session stored before that has no key, so it is
+ * not checked until the user connects again.
  */
 export const odin = new OdinConnect({
   name: APP_NAME,
