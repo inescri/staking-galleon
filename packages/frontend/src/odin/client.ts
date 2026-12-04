@@ -68,10 +68,17 @@ export const initialLocale: Locale = loadInitialLocale();
  * P-256 session stored, `status` stays `"initializing"` until IndexedDB is
  * read, so read the identity from `state.user`, never right after
  * construction.
+ *
+ * `sessionCheckIntervalMs: 0` asks odin-api whether the stored session is
+ * still alive on every page load and every tab focus (default: at most every
+ * 5 minutes), so a logout on odin.fun shows up here sooner. The SDK checks
+ * only sessions with an API key (`requires_api`); without one, a logout on
+ * odin.fun is noticed when an action is rejected with `session_revoked`.
  */
 export const odin = new OdinConnect({
   name: APP_NAME,
   env: APP_ENV,
   lang: ODIN_LANGS[initialLocale],
   sessionKey: "p256",
+  sessionCheckIntervalMs: 0,
 });
