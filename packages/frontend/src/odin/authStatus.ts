@@ -103,12 +103,34 @@ export function logoutText(
 
 /**
  * Whether Odin rejected a request because the user is logged out on
- * odin.fun. The SDK has then logged the user out here too and set
- * `state.logoutReason`, so action handlers show nothing of their own: the
- * connect screen explains it (`logoutText`).
+ * odin.fun. The SDK then usually logs the user out here too and sets
+ * `state.logoutReason`, so the connect screen explains it (`logoutText`).
+ * Use `reportRejection` rather than suppressing the error on this alone.
  */
 export function isSessionRevoked(
   request: Pick<OdinRequestState, "status" | "error">,
 ): boolean {
   return request.status === "rejected" && request.error === "session_revoked";
+}
+
+/**
+ * Show a rejected action's error, unless Odin rejected it with
+ * `session_revoked` and the SDK really logged the user out (the connect
+ * screen then says why). The SDK applies that logout in a microtask and
+ * skips it when the session changed in between (a re-connect, a newer
+ * session from another tab), so the live state is read on the next tick.
+ * Call after claiming the request id.
+ */
+export function reportRejection(
+  request: Pick<OdinRequestState, "status" | "error">,
+  show: () => void,
+  getState: () => { user: unknown },
+): void {
+  if (!isSessionRevoked(request)) {
+    show();
+    return;
+  }
+  setTimeout(() => {
+    if (getState().user !== null) show();
+  }, 0);
 }

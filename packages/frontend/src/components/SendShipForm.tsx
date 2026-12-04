@@ -23,7 +23,8 @@ import {
   claimRequest,
   type ApprovalReturnState,
 } from "../odin/approvalFlow";
-import { isSessionRevoked } from "../odin/authStatus";
+import { reportRejection } from "../odin/authStatus";
+import { odin } from "../odin/client";
 
 export function SendShipForm() {
   const { balanceUnits, activeExpeditions, rules } = useGameState();
@@ -111,9 +112,12 @@ export function SendShipForm() {
     const { id, status, input } = current.request;
 
     if (status === "rejected") {
-      // session_revoked: the user is logged out; the connect screen says why.
-      if (claimRequest(id) && !isSessionRevoked(current.request)) {
-        setApproveError({ key: "approval.rejected" });
+      if (claimRequest(id)) {
+        reportRejection(
+          current.request,
+          () => setApproveError({ key: "approval.rejected" }),
+          odin.getState,
+        );
       }
       return;
     }

@@ -26,7 +26,8 @@ import {
   claimRequest,
   type ApprovalReturnState,
 } from "../odin/approvalFlow";
-import { isSessionRevoked } from "../odin/authStatus";
+import { reportRejection } from "../odin/authStatus";
+import { odin } from "../odin/client";
 
 export function ExpeditionCard({ expedition }: { expedition: Expedition }) {
   const dispatch = useGameDispatch();
@@ -94,9 +95,12 @@ export function ExpeditionCard({ expedition }: { expedition: Expedition }) {
     const { id, status } = current.request;
 
     if (status === "rejected") {
-      // session_revoked: the user is logged out; the connect screen says why.
-      if (claimRequest(id) && !isSessionRevoked(current.request)) {
-        setReturnError({ key: "card.error.feeRejected" });
+      if (claimRequest(id)) {
+        reportRejection(
+          current.request,
+          () => setReturnError({ key: "card.error.feeRejected" }),
+          odin.getState,
+        );
       }
       return;
     }
