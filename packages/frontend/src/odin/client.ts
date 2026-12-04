@@ -60,9 +60,18 @@ export const initialLocale: Locale = loadInitialLocale();
  *
  * `mode` is left at the default `"auto"`: popups in normal browsers, a
  * full-page redirect inside wallet in-app browsers (OKX, Xverse, …).
+ *
+ * `sessionKey: "p256"` keeps the session key as a non-extractable ECDSA
+ * P-256 key in IndexedDB (odin-connect 2.2+). Odin must accept P-256 keys in
+ * `APP_ENV`, or connect ends `"unverified"`; the SDK falls back to Ed25519
+ * only on `legacy` and in browsers without WebCrypto or IndexedDB. With a
+ * P-256 session stored, `status` stays `"initializing"` until IndexedDB is
+ * read, so read the identity from `state.user`, never right after
+ * construction.
  */
 export const odin = new OdinConnect({
   name: APP_NAME,
   env: APP_ENV,
   lang: ODIN_LANGS[initialLocale],
+  sessionKey: "p256",
 });
