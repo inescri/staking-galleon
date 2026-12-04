@@ -3,6 +3,7 @@ import { useGameState } from "../contexts/useGame";
 import { useWallet } from "../contexts/useWallet";
 import { BUY_BTC_AMOUNT, TOKEN_ID, TOKEN_URL } from "../canister/config";
 import { claimRequest } from "../odin/approvalFlow";
+import { isSessionRevoked } from "../odin/authStatus";
 import { COIN, formatUnits } from "../utils/rewards";
 import { useLocale, useT } from "../i18n/useLocale";
 import { resolveText, type UiText } from "../i18n/translate";
@@ -49,7 +50,10 @@ export function Treasury() {
         });
       }
     } else if (status === "rejected") {
-      if (claimRequest(id)) setBuyError({ key: "treasury.buy.cancelled" });
+      // session_revoked: the user is logged out; the connect screen says why.
+      if (claimRequest(id) && !isSessionRevoked(request)) {
+        setBuyError({ key: "treasury.buy.cancelled" });
+      }
     } else if (status === "failed") {
       if (claimRequest(id)) {
         setBuyError(

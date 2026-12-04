@@ -1,4 +1,4 @@
-import type { OdinRequestState } from "odin-connect";
+import type { OdinLogoutReason, OdinRequestState } from "odin-connect";
 import type { UiText } from "../i18n/translate";
 
 /**
@@ -81,4 +81,34 @@ export function connectErrorText(
     default:
       return null;
   }
+}
+
+/**
+ * Message for a logout the SDK did on its own (`state.logoutReason`), shown
+ * on the connect screen while no new connect is in flight; else null. The
+ * SDK clears the reason on the next connect and does not persist it.
+ */
+export function logoutText(
+  reason: OdinLogoutReason | undefined,
+): UiText | null {
+  switch (reason) {
+    case "revoked":
+      return { key: "wallet.logout.revoked" };
+    case "expired":
+      return { key: "wallet.logout.expired" };
+    default:
+      return null;
+  }
+}
+
+/**
+ * Whether Odin rejected a request because the user is logged out on
+ * odin.fun. The SDK has then logged the user out here too and set
+ * `state.logoutReason`, so action handlers show nothing of their own: the
+ * connect screen explains it (`logoutText`).
+ */
+export function isSessionRevoked(
+  request: Pick<OdinRequestState, "status" | "error">,
+): boolean {
+  return request.status === "rejected" && request.error === "session_revoked";
 }

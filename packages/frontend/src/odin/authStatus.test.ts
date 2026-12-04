@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { connectErrorText, deriveAuthStatus } from "./authStatus";
+import {
+  connectErrorText,
+  deriveAuthStatus,
+  isSessionRevoked,
+  logoutText,
+} from "./authStatus";
 
 const connectRequest = (
   status: "pending" | "success" | "rejected" | "failed" | "unverified",
@@ -92,5 +97,34 @@ describe("connectErrorText", () => {
       connectErrorText({ action: "icrc_approve", status: "rejected" }),
     ).toBeNull();
     expect(connectErrorText(null)).toBeNull();
+  });
+});
+
+describe("logoutText", () => {
+  it.each([
+    ["revoked", "wallet.logout.revoked"],
+    ["expired", "wallet.logout.expired"],
+  ] as const)("%s → %s", (reason, key) => {
+    expect(logoutText(reason)).toEqual({ key });
+  });
+
+  it("is null without a logout reason", () => {
+    expect(logoutText(undefined)).toBeNull();
+  });
+});
+
+describe("isSessionRevoked", () => {
+  it("is true for a request rejected with session_revoked", () => {
+    expect(
+      isSessionRevoked({ status: "rejected", error: "session_revoked" }),
+    ).toBe(true);
+  });
+
+  it.each([
+    { status: "rejected", error: "popup_closed" },
+    { status: "rejected", error: undefined },
+    { status: "failed", error: "session_revoked" },
+  ] as const)("is false for %o", (request) => {
+    expect(isSessionRevoked(request)).toBe(false);
   });
 });

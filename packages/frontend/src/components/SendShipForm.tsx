@@ -23,6 +23,7 @@ import {
   claimRequest,
   type ApprovalReturnState,
 } from "../odin/approvalFlow";
+import { isSessionRevoked } from "../odin/authStatus";
 
 export function SendShipForm() {
   const { balanceUnits, activeExpeditions, rules } = useGameState();
@@ -110,7 +111,8 @@ export function SendShipForm() {
     const { id, status, input } = current.request;
 
     if (status === "rejected") {
-      if (claimRequest(id)) {
+      // session_revoked: the user is logged out; the connect screen says why.
+      if (claimRequest(id) && !isSessionRevoked(current.request)) {
         setApproveError({ key: "approval.rejected" });
       }
       return;
