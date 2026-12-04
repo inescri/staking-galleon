@@ -69,17 +69,23 @@ export const initialLocale: Locale = loadInitialLocale();
  * read, so read the identity from `state.user`, never right after
  * construction.
  *
- * `sessionCheckIntervalMs: 0` asks odin-api whether the stored session is
- * still alive on every page load and every tab focus (default: at most every
- * 5 minutes), so a logout on odin.fun shows up here sooner. The SDK checks
+ * `sessionCheckIntervalMs` asks odin-api whether the stored session is
+ * still alive on page load and tab focus at most once a minute (default:
+ * every 5 minutes; the timer is shared by all tabs), so a logout on odin.fun
+ * shows up here sooner. Not `0`: every Odin popup hands focus back when it
+ * closes, so that would add a request per action. An action Odin rejects
+ * with `session_revoked` logs the user out at once anyway. The SDK checks
  * only sessions with an API key: `connectWallet` asks for one
  * (`requires_api: true`). A session stored before that has no key, so it is
  * not checked until the user connects again.
  */
+/** Minimum time between two odin-api session checks (load / focus). */
+const SESSION_CHECK_INTERVAL_MS = 60_000;
+
 export const odin = new OdinConnect({
   name: APP_NAME,
   env: APP_ENV,
   lang: ODIN_LANGS[initialLocale],
   sessionKey: "p256",
-  sessionCheckIntervalMs: 0,
+  sessionCheckIntervalMs: SESSION_CHECK_INTERVAL_MS,
 });
