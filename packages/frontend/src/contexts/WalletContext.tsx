@@ -118,6 +118,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           actor.get_my_ships(),
           actor.get_config(),
         ]);
+      // The SDK can log out (or switch users) while these are in flight:
+      // never put a previous user's balance or ships back on screen.
+      if (odin.user !== user) return;
 
       if (balanceResult.status === "fulfilled") {
         applyBalance(balanceResult.value);
