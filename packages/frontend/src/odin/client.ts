@@ -60,9 +60,32 @@ export const initialLocale: Locale = loadInitialLocale();
  *
  * `mode` is left at the default `"auto"`: popups in normal browsers, a
  * full-page redirect inside wallet in-app browsers (OKX, Xverse, …).
+ *
+ * `sessionKey: "p256"` keeps the session key as a non-extractable ECDSA
+ * P-256 key in IndexedDB (odin-connect 2.2+). Odin must accept P-256 keys in
+ * `APP_ENV`, or connect ends `"unverified"`; the SDK falls back to Ed25519
+ * only on `legacy` and in browsers without WebCrypto or IndexedDB. With a
+ * P-256 session stored, `status` stays `"initializing"` until IndexedDB is
+ * read, so read the identity from `state.user`, never right after
+ * construction.
+ *
+ * `sessionCheckIntervalMs` asks odin-api whether the stored session is
+ * still alive on page load and tab focus at most once a minute (default:
+ * every 5 minutes; the timer is shared by all tabs), so a logout on odin.fun
+ * shows up here sooner. Not `0`: every Odin popup hands focus back when it
+ * closes, so that would add a request per action. An action Odin rejects
+ * with `session_revoked` logs the user out at once anyway. The SDK checks
+ * only sessions with an API key: `connectWallet` asks for one
+ * (`requires_api: true`). A session stored before that has no key, so it is
+ * not checked until the user connects again.
  */
+/** Minimum time between two odin-api session checks (load / focus). */
+const SESSION_CHECK_INTERVAL_MS = 60_000;
+
 export const odin = new OdinConnect({
   name: APP_NAME,
   env: APP_ENV,
   lang: ODIN_LANGS[initialLocale],
+  sessionKey: "p256",
+  sessionCheckIntervalMs: SESSION_CHECK_INTERVAL_MS,
 });

@@ -17,7 +17,11 @@ import { createGameActor } from "../canister/actor";
 import { APP_CANISTER_ID, TOKEN_ID } from "../canister/config";
 import { odin } from "../odin/client";
 import { useOdinState } from "../odin/useOdinState";
-import { connectErrorText, deriveAuthStatus } from "../odin/authStatus";
+import {
+  connectErrorText,
+  deriveAuthStatus,
+  logoutText,
+} from "../odin/authStatus";
 import { parseGameConfig } from "../utils/game";
 
 function computeTokenBalance(token: OdinBalance): number {
@@ -40,7 +44,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
  */
 export function WalletProvider({ children }: { children: ReactNode }) {
   const state = useOdinState();
-  const { user: connectedUser, request } = state;
+  const { user: connectedUser, request, logoutReason } = state;
   const status = deriveAuthStatus(state);
   const dispatch = useGameDispatch();
   const [token, setToken] = useState<TokenUnits | null>(null);
@@ -114,6 +118,9 @@ export function WalletProvider({ children }: { children: ReactNode }) {
           actor.get_my_ships(),
           actor.get_config(),
         ]);
+      // The SDK can log out (or switch users) while these are in flight:
+      // never put a previous user's balance or ships back on screen.
+      if (odin.user !== user) return;
 
       if (balanceResult.status === "fulfilled") {
         applyBalance(balanceResult.value);
@@ -145,9 +152,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   // Load balances whenever the connected user changes: a fresh connect, a
   // restored session, or a redirect result after reload. `isRestoring` stays
-  // true until this first fetch has settled.
+  // true until this first fetch has settled. With no user, clear the last
+  // user's balance and ships: the SDK can log out on its own (signed out on
+  // odin.fun, expired key) without `disconnectWallet` running.
   useEffect(() => {
-    if (!connectedUser) return;
+    if (!connectedUser) {
+      lastBalanceUnitsRef.current = null;
+      setToken(null);
+      dispatch({
+        type: "SET_BALANCE",
+        payload: { balance: 0, balanceUnits: 0n },
+      });
+      dispatch({ type: "SYNC_SHIPS", payload: [] });
+      return;
+    }
     let cancelled = false;
     const load = async () => {
       try {
@@ -161,13 +179,16 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [connectedUser, fetchBalancesAndShips]);
+  }, [connectedUser, fetchBalancesAndShips, dispatch]);
 
   const connectWallet = useCallback(() => {
     // Fire and forget: the outcome lands in `state` (popup or redirect). The
     // SDK never surfaces an unhandled rejection for an ignored promise.
+    // `requires_api` gets an odin-api key: with it the SDK checks the session
+    // on load and focus (`SESSION_CHECK_INTERVAL_MS` in `odin/client.ts`)
+    // and logs the user out when they log out on odin.fun or the key expires.
     void odin.connect({
-      requires_api: false,
+      requires_api: true,
       requires_delegation: true,
       targets: APP_CANISTER_ID === "" ? [] : [APP_CANISTER_ID],
     });
@@ -212,23 +233,20 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [connectedUser, applyBalance]);
 
+  // The user becomes null in state; the load effect above clears the wallet.
   const disconnectWallet = useCallback(() => {
     odin.disconnect();
-    lastBalanceUnitsRef.current = null;
-    setToken(null);
-    dispatch({
-      type: "SET_BALANCE",
-      payload: { balance: 0, balanceUnits: 0n },
-    });
-    dispatch({ type: "SYNC_SHIPS", payload: [] });
-  }, [dispatch]);
+  }, []);
 
   const isHydrating = connectedUser !== null && hydratedUser !== connectedUser;
 
-  const connectionError = useMemo(
-    () => (status === "error" ? connectErrorText(request) : null),
-    [status, request],
-  );
+  // A failed connect explains itself; otherwise, while disconnected, say why
+  // the SDK logged the user out (signed out on odin.fun, or expired).
+  const connectionError = useMemo(() => {
+    if (status === "error") return connectErrorText(request);
+    if (status === "disconnected") return logoutText(logoutReason);
+    return null;
+  }, [status, request, logoutReason]);
 
   const value = useMemo<WalletContextValue>(
     () => ({

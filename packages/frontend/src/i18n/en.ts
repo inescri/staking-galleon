@@ -22,6 +22,9 @@ export const en = {
   "wallet.error.cancelled": "Sign-in was cancelled.",
   "wallet.error.unverified": "Could not verify the sign-in. Please try again.",
   "wallet.error.failed": "Wallet connection failed",
+  "wallet.logout.revoked":
+    "You were signed out on odin.fun. Connect again to continue.",
+  "wallet.logout.expired": "Your session expired. Connect again to continue.",
 
   "treasury.title": "Treasury",
   "treasury.balance": "{amount} tl",

@@ -18,6 +18,8 @@ export const zh = {
   "wallet.error.cancelled": "登录已取消。",
   "wallet.error.unverified": "无法验证登录，请重试。",
   "wallet.error.failed": "钱包连接失败",
+  "wallet.logout.revoked": "你已在 odin.fun 退出登录，请重新连接以继续。",
+  "wallet.logout.expired": "登录已过期，请重新连接以继续。",
 
   "treasury.title": "金库",
   "treasury.balance": "{amount} 两",

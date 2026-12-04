@@ -1,6 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { connectErrorText, deriveAuthStatus } from "./authStatus";
+import {
+  connectErrorText,
+  deriveAuthStatus,
+  isSessionRevoked,
+  logoutText,
+  reportRejection,
+} from "./authStatus";
 
 const connectRequest = (
   status: "pending" | "success" | "rejected" | "failed" | "unverified",
@@ -92,5 +98,71 @@ describe("connectErrorText", () => {
       connectErrorText({ action: "icrc_approve", status: "rejected" }),
     ).toBeNull();
     expect(connectErrorText(null)).toBeNull();
+  });
+});
+
+describe("logoutText", () => {
+  it.each([
+    ["revoked", "wallet.logout.revoked"],
+    ["expired", "wallet.logout.expired"],
+  ] as const)("%s → %s", (reason, key) => {
+    expect(logoutText(reason)).toEqual({ key });
+  });
+
+  it("is null without a logout reason", () => {
+    expect(logoutText(undefined)).toBeNull();
+  });
+});
+
+describe("isSessionRevoked", () => {
+  it("is true for a request rejected with session_revoked", () => {
+    expect(
+      isSessionRevoked({ status: "rejected", error: "session_revoked" }),
+    ).toBe(true);
+  });
+
+  it.each([
+    { status: "rejected", error: "popup_closed" },
+    { status: "rejected", error: undefined },
+    { status: "failed", error: "session_revoked" },
+  ] as const)("is false for %o", (request) => {
+    expect(isSessionRevoked(request)).toBe(false);
+  });
+});
+
+describe("reportRejection", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const revoked = { status: "rejected", error: "session_revoked" } as const;
+
+  it("shows the error at once for an ordinary rejection", () => {
+    const show = vi.fn();
+    reportRejection(
+      { status: "rejected", error: "popup_closed" },
+      show,
+      () => ({
+        user: {},
+      }),
+    );
+    expect(show).toHaveBeenCalledOnce();
+  });
+
+  it("stays quiet when session_revoked logged the user out", () => {
+    vi.useFakeTimers();
+    const show = vi.fn();
+    reportRejection(revoked, show, () => ({ user: null }));
+    vi.runAllTimers();
+    expect(show).not.toHaveBeenCalled();
+  });
+
+  it("shows the error when the SDK kept the user after session_revoked", () => {
+    vi.useFakeTimers();
+    const show = vi.fn();
+    reportRejection(revoked, show, () => ({ user: {} }));
+    expect(show).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(show).toHaveBeenCalledOnce();
   });
 });

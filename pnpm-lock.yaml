@@ -36,8 +36,8 @@ importers:
         specifier: ^3.4.3
         version: 3.4.3
       odin-connect:
-        specifier: ^2.0.2
-        version: 2.0.2(@dfinity/agent@3.4.3(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@dfinity/principal@3.4.3)(@noble/hashes@1.8.0))(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@noble/curves@1.9.7)(@noble/hashes@1.8.0)
+        specifier: ^2.2.0
+        version: 2.2.0(@dfinity/agent@3.4.3(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@dfinity/principal@3.4.3)(@noble/hashes@1.8.0))(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@noble/curves@1.9.7)(@noble/hashes@1.8.0)
       react:
         specifier: ^19.2.4
         version: 19.3.1
@@ -1513,8 +1513,8 @@ packages:
     resolution: {integrity: sha512-5qr2okC4ItAI0hG5SaV0HoYMpnM/Y6+Oqr7AmPYy/2uEoGvS+GbSKLeRxSS1uAdu59yz0ouzcuXievSgg///WA==}
     engines: {node: '>=18'}
 
-  odin-connect@2.0.2:
-    resolution: {integrity: sha512-oakibmhmnHsZpdqqu6sMvdqRgtJBNdnzHDTzQYAYYGFcCsHq3Trat440o0r4SkwrHBooe7cWpS7l5Tj4zRCXrw==}
+  odin-connect@2.2.0:
+    resolution: {integrity: sha512-Scr8M7/7P4A4C6SVprSzmBUB20RqrvxsGGsZ4K7NmrSUZXG+Eli2HMng3+WWqnz00r7j/VJ+8cy3s/CjxuvDlA==}
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -3064,7 +3064,7 @@ snapshots:
 
   node-releases@2.0.59: {}
 
-  odin-connect@2.0.2(@dfinity/agent@3.4.3(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@dfinity/principal@3.4.3)(@noble/hashes@1.8.0))(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@noble/curves@1.9.7)(@noble/hashes@1.8.0):
+  odin-connect@2.2.0(@dfinity/agent@3.4.3(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@dfinity/principal@3.4.3)(@noble/hashes@1.8.0))(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@noble/curves@1.9.7)(@noble/hashes@1.8.0):
     dependencies:
       '@apimatic/json-bigint': 1.2.0
       '@dfinity/identity': 3.4.3(@dfinity/agent@3.4.3(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@dfinity/principal@3.4.3)(@noble/hashes@1.8.0))(@dfinity/candid@3.4.3(@dfinity/principal@3.4.3))(@dfinity/principal@3.4.3)(@noble/curves@1.9.7)(@noble/hashes@1.8.0)

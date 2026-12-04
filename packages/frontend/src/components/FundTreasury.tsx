@@ -17,6 +17,8 @@ import {
   claimRequest,
   type ApprovalReturnState,
 } from "../odin/approvalFlow";
+import { reportRejection } from "../odin/authStatus";
+import { odin } from "../odin/client";
 
 /**
  * House pool status for everyone, plus a deposit form for the principals in
@@ -91,7 +93,13 @@ export function FundTreasury() {
     const { id, status, input } = current.request;
 
     if (status === "rejected") {
-      if (claimRequest(id)) setError({ key: "approval.rejected" });
+      if (claimRequest(id)) {
+        reportRejection(
+          current.request,
+          () => setError({ key: "approval.rejected" }),
+          odin.getState,
+        );
+      }
       return;
     }
     if (status === "failed") {

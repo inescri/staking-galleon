@@ -23,6 +23,8 @@ import {
   claimRequest,
   type ApprovalReturnState,
 } from "../odin/approvalFlow";
+import { reportRejection } from "../odin/authStatus";
+import { odin } from "../odin/client";
 
 export function SendShipForm() {
   const { balanceUnits, activeExpeditions, rules } = useGameState();
@@ -111,7 +113,11 @@ export function SendShipForm() {
 
     if (status === "rejected") {
       if (claimRequest(id)) {
-        setApproveError({ key: "approval.rejected" });
+        reportRejection(
+          current.request,
+          () => setApproveError({ key: "approval.rejected" }),
+          odin.getState,
+        );
       }
       return;
     }

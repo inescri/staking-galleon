@@ -26,6 +26,8 @@ import {
   claimRequest,
   type ApprovalReturnState,
 } from "../odin/approvalFlow";
+import { reportRejection } from "../odin/authStatus";
+import { odin } from "../odin/client";
 
 export function ExpeditionCard({ expedition }: { expedition: Expedition }) {
   const dispatch = useGameDispatch();
@@ -93,7 +95,13 @@ export function ExpeditionCard({ expedition }: { expedition: Expedition }) {
     const { id, status } = current.request;
 
     if (status === "rejected") {
-      if (claimRequest(id)) setReturnError({ key: "card.error.feeRejected" });
+      if (claimRequest(id)) {
+        reportRejection(
+          current.request,
+          () => setReturnError({ key: "card.error.feeRejected" }),
+          odin.getState,
+        );
+      }
       return;
     }
     if (status === "failed") {
